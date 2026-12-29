@@ -21,7 +21,7 @@
 
 Оригинальные код, документация и ресурсы распространяются на условиях [Apache License 2.0](LICENSE). В разделе 4 описаны условия распространения. Сохраните относящиеся к вашей версии сведения об авторстве, приложите лицензию, отметьте изменённые файлы и перенесите применимые сведения из [NOTICE](NOTICE). Gradle уже включает оба файла в JAR.
 
-Пример для страницы вашей версии, помимо файлов лицензии и уведомлений
+На странице вашей версии можно также указать автора оригинала, например так.
 
 > В основе проекта лежит [Iron Dominion](https://github.com/tork5/iron-dominion) от TorK. В этой версии мы изменили работу шахтёров и добавили новые рудники.
 
@@ -31,6 +31,6 @@
 
 Fork `main`, make one focused change and run `./gradlew build` with JDK 25. Include reproduction steps, tests and save compatibility notes with your pull request. You can also publish your own fork. If you like, [share its link with TorK](https://github.com/tork5/iron-dominion/issues/new?template=development.yml).
 
-Follow [Apache-2.0, section 4](LICENSE) when distributing changes. Keep the applicable [NOTICE](NOTICE) credits and mark changed files. Suggested project-page credit
+Follow [Apache-2.0, section 4](LICENSE) when distributing changes. Keep the applicable [NOTICE](NOTICE) credits and mark changed files. You can also credit the original author on your project page.
 
 > Based on [Iron Dominion by TorK](https://github.com/tork5/iron-dominion). This fork changes…

@@ -14,7 +14,6 @@
 
 Для обычной игры скачайте **[0.9.0](https://github.com/tork5/iron-dominion/releases/tag/v0.9.0)**. Версия разработки обновляет формат данных города до 10. Проверяйте её на отдельной копии мира. Для отката восстановите резервную копию.
 
-
 ## Как играть
 
 1. Создайте профиль **Minecraft 26.4** с [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 и Java 25. Перед обновлением сделайте копию мира.
@@ -37,9 +36,14 @@
 
 ## Продолжить разработку
 
-Проект открыт для других авторов. [Выберите задачу](ROADMAP.md), [создайте форк](https://github.com/tork5/iron-dominion/fork) и соберите его с **JDK 25**. На Windows запустите `.\gradlew.bat build`, на Linux или macOS — `./gradlew build`. В `build/libs` появятся JAR основного мода и дополнения. Файл `-sources.jar` нужен для разработки.
+Для начала подойдут две задачи.
 
-[Как внести изменения](CONTRIBUTING.md) · [Карта кода и проверки](docs/DEVELOPMENT.md) · [Текущие доработки](https://github.com/tork5/iron-dominion/issues?q=is%3Aissue%20is%3Aopen%20label%3Adevelopment) · [Форки](https://github.com/tork5/iron-dominion/forks)
+- **Без программирования** — [проверить первую стройку на двух компьютерах](https://github.com/tork5/iron-dominion/issues/1). Запишите, видит ли гость движение чертежа и сохраняются ли материалы после повторного входа.
+- **Для разработчика** — [доработать хижину рыбака I–V](https://github.com/tork5/iron-dominion/issues/2). У задачи есть ориентиры по стилю и список проверок.
+
+[Выберите задачу](ROADMAP.md), [создайте форк](https://github.com/tork5/iron-dominion/fork) и соберите его с **JDK 25**. На Windows запустите `.\gradlew.bat build`, на Linux или macOS — `./gradlew build`. В `build/libs` появятся JAR основного мода и дополнения. Файл `-sources.jar` нужен для разработки.
+
+[Как внести изменения](CONTRIBUTING.md) · [Карта кода и проверки](docs/DEVELOPMENT.md) · [Текущие доработки](https://github.com/tork5/iron-dominion/issues?q=is%3Aissue%20is%3Aopen%20label%3Adevelopment) · [Форки](https://github.com/tork5/iron-dominion/forks) · [История веток и форков](https://github.com/tork5/iron-dominion/network)
 
 Если продолжаете мод в своей ветке или под другим именем, [оставьте ссылку и пару слов](https://github.com/tork5/iron-dominion/issues/new?template=development.yml). Так TorK узнает о проекте, а другие участники смогут к вам присоединиться. Это добровольно.
 
@@ -51,6 +55,6 @@ Iron Dominion is a Russian-language co-op colony strategy mod for Minecraft Java
 
 Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1, [Fabric API](https://modrinth.com/mod/fabric-api/version/7GNp109z) and the [0.9.0 release](https://github.com/tork5/iron-dominion/releases/tag/v0.9.0) with Java 25. Press **B** in a world to start. Assign a builder, hand them a wooden axe and supply the town hall.
 
-Contributions and independent forks are welcome. Use JDK 25 and run `./gradlew build` or `.\gradlew.bat build`. Please [share what you are building](https://github.com/tork5/iron-dominion/issues/new?template=development.yml) if you would like the original author to know. [Apache-2.0](LICENSE) · [Original credits](NOTICE) · [Third-party components](THIRD_PARTY.md).
+Contributions and independent forks are welcome. Try [testing LAN play](https://github.com/tork5/iron-dominion/issues/1) or [improving the fishing hut](https://github.com/tork5/iron-dominion/issues/2). Use JDK 25 and run `./gradlew build` or `.\gradlew.bat build`. Please [share what you are building](https://github.com/tork5/iron-dominion/issues/new?template=development.yml) if you would like the original author to know. [Apache-2.0](LICENSE) · [Original credits](NOTICE) · [Third-party components](THIRD_PARTY.md).
 
 Unofficial Minecraft mod. Not approved by or associated with Mojang or Microsoft.
