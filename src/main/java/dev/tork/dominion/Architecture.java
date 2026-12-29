@@ -12,6 +12,11 @@ import java.util.*;
 public final class Architecture {
     public record Voxel(BlockPos offset, BlockState state) {}
 
+    // Both the completed building and its outstanding order are saved by edition.
+    // These names are persistent identifiers in world saves.
+    public enum Edition { V08, V09, V10 }
+    static final Edition CURRENT = Edition.V10;
+
     record Design(
             Kind kind,
             int tier,
@@ -20,7 +25,10 @@ public final class Architecture {
             int color,
             Region region,
             HouseForm form,
-            boolean original) {}
+            Edition edition) {
+        boolean original() { return edition == Edition.V08; }
+        boolean revised() { return edition == Edition.V10; }
+    }
 
     private Architecture() {}
 
@@ -45,7 +53,7 @@ public final class Architecture {
 
     public static List<Voxel> plan(
             Kind kind, int tier, int turn, boolean shut, int color, Region region, HouseForm form) {
-        return plan(kind, tier, turn, shut, color, region, form, false);
+        return plan(kind, tier, turn, shut, color, region, form, CURRENT);
     }
 
     static List<Voxel> plan(
@@ -56,7 +64,7 @@ public final class Architecture {
             int color,
             Region region,
             HouseForm form,
-            boolean original) {
+            Edition edition) {
         if (tier < 1 || tier > 5)
             throw new IllegalArgumentException("Invalid level " + tier + " of " + kind);
         Design design =
@@ -68,7 +76,7 @@ public final class Architecture {
                         kind.enemy() ? 9 : color & 15,
                         Objects.requireNonNull(region),
                         kind == Kind.HOME ? Objects.requireNonNull(form) : HouseForm.SQUARE,
-                        original);
+                        Objects.requireNonNull(edition));
         var cached = CACHE.get(design);
         if (cached != null) return cached;
         List<Voxel> result;
@@ -108,7 +116,7 @@ public final class Architecture {
         } else {
             Rotation transform = Rotation.values()[design.turn];
             result =
-                    plan(kind, tier, 0, shut, color, region, form, original).stream()
+                    plan(kind, tier, 0, shut, color, region, form, edition).stream()
                             .map(
                                     v ->
                                             new Voxel(

@@ -108,7 +108,7 @@ final class Residences extends PlanBuilder {
             }
             // The fourth stair is flush with the upper floor. Keep the landing and approach free.
             for (int y = 5; y <= 7; y++) for (int x = 0; x <= 2; x++) clear(x, y, -2);
-            if (!elbow) {
+            if (!elbow && !tailored) {
                 window(0, 6, b, SOUTH);
                 window(0, 7, b, SOUTH);
             }
@@ -123,6 +123,10 @@ final class Residences extends PlanBuilder {
                 at(x, top + 1, z, beam);
                 at(x, top + 2, z, tier > 2 ? LANTERN : cap);
             }
+        }
+        if(tailored){
+            dwellings(a,b,top,elbow);
+            return;
         }
         if (tier >= 4) {
             for (int s : BOTH) {
@@ -153,6 +157,97 @@ final class Residences extends PlanBuilder {
                         if (z == 2 && x == a - 1) pillar(x, 1, 4, z, beam);
                     }
             }
+        }
+    }
+
+    private void dwellings(int a,int b,int height,boolean elbow){
+        // A timber cottage grows into a home with a loggia and a bright shared loft.
+        // Leave the full centre route from both doorways to the stairs and the beds free.
+        for(int s:BOTH){
+            int x=s*a;
+            pillar(x,0,height-1,-b,beam);
+            if(tier>=3) {
+                at(x,4,-b,stone);
+                if(!elbow || s<0){
+                    at(x,4,b,stone);
+                    at(x,4,b+1,stone);
+                }
+            }
+        }
+        if(form==HouseForm.WIDE){
+            // Carry the eave on the outside shoulders only, without hiding the panes.
+            for(int s:BOTH){
+                if(tier==2){
+                    for(int i=3;i<a;i++){
+                        at(s*i,0,b+1,stone);
+                        at(s*i,1,b+1,i==a-1?SPRUCE_TRAPDOOR:SPRUCE_SLAB);
+                    }
+                } else {
+                    for(int i=1;i<=a;i++){
+                        int x=s*i;
+                        if(i==a)continue;
+                        if(i==a-1)corbel(x,3,b+1,flat()?stoneStep:SPRUCE_STAIRS,s<0?WEST:EAST);
+                        else top(x,3,b+1,flat()?cap:SPRUCE_SLAB);
+                    }
+                }
+            }
+        } else if (elbow) {
+            // Light framing on the two open edges of the L-shaped court.
+            for(int x=2;x<a;x++) {
+                at(x,0,2,stone);
+                if(tier>=4){
+                    at(x,4,2,flat()?stone:SPRUCE_PLANKS);
+                    if(x>2)at(x,5,2,flat()?cap:SPRUCE_FENCE);
+                }
+            }
+            if(tier>=4){
+                pillar(a-1,0,4,2,beam);
+                at(a-1,5,2,beam);
+                light(a-1,6,2);
+                corbel(2,3,3,SPRUCE_STAIRS,SOUTH);
+                corbel(3,3,2,SPRUCE_STAIRS,EAST);
+            }
+            if(tier==5){
+                for(int i=2;i<=4;i++){
+                    if(i==2 || i==4){
+                        pillar(i,0,3,4,beam);
+                        at(i,4,4,stone);
+                    } else top(i,4,4,SPRUCE_SLAB);
+                    top(4,4,i,SPRUCE_SLAB);
+                }
+                top(3,4,3,flat()?cap:SPRUCE_SLAB);
+                at(4,4,4,stone);
+            }
+        } else if(tier>=3){
+            for(int s:BOTH){
+                at(s*2,0,b+1,stone);
+                at(s*2,1,b+1,flat()?cap:SPRUCE_FENCE);
+            }
+            // Keep a single crest over the recessed door.
+            var centre=blocks.get(new net.minecraft.core.BlockPos(0,9,b));
+            if(centre!=null && centre.is(cloth))at(0,9,b,beam);
+        }
+        if(tier>=4){
+            for(int s:BOTH){
+                int x=(a-1)*s;
+                // Low planters sit beneath the rear window line, away from the bunks.
+                at(x,0,-b-1,stone);
+                bush(x,1,-b-1,tier==5&&!cold());
+                at(x-s,0,-b-1,stone);
+                at(x-s,1,-b-1,flat()?cap:SPRUCE_SLAB);
+            }
+        }
+        if(tier==5 && !elbow) {
+            for(int s:BOTH){
+                int x=s*a,z=b+1;
+                pillar(x,0,6,z,beam);
+                if(!has(x,7,z))at(x,7,z,stone);
+                corbel(x-s,3,z,stoneStep,s<0?WEST:EAST);
+                at(x-s,5,z,beam);
+                light(x-s,6,z);
+            }
+            // Only shade the balcony when the regional slope has not already covered it.
+            for(int x=1-a;x<a;x++)if(!has(x,7,b+1))top(x,7,b+1,flat()?cap:SPRUCE_SLAB);
         }
     }
 
@@ -191,6 +286,10 @@ final class Residences extends PlanBuilder {
         for (int x : new int[] {-3, -2, -1, 1, 2, 3}) bed(x, 1, -1, NORTH, bedding());
         depot(3, 0);
         at(-3, 1, 0, CRAFTING_TABLE);
+        if(tailored){
+            councilRoom(h);
+            return;
+        }
         for (int s : BOTH) {
             at(s * 3, 1, 2, tier == 1 ? SPRUCE_PLANKS : tier <= 3 ? CARTOGRAPHY_TABLE : BOOKSHELF);
             light(s * 3, 2, 2);
@@ -267,6 +366,89 @@ final class Residences extends PlanBuilder {
         }
     }
 
+    private void councilRoom(int h){
+        for(int s:BOTH){
+            at(s*3,1,2,tier==1?SPRUCE_PLANKS:tier<=3?CARTOGRAPHY_TABLE:BOOKSHELF);
+            light(s*3,2,2);
+            if(tier>=2){
+                stool(s*3,1,1,s<0?WEST:EAST);
+                at(s,1,2,CARPET.pick(color.dye));
+            }
+        }
+        if(tier>=2)at(0,1,0,CARPET.pick(color.dye));
+        if(tier<3){
+            face(0,2,-2,WALL_TORCH,SOUTH);
+            return;
+        }
+        ladder(0,-2,4,SOUTH);
+        entryUpper();
+        for(int s:BOTH){
+            int x=4*s;
+            // Each front post runs through the gallery. The two stone capitals carry
+            // the eaves and are never substituted for part of a log shaft.
+            pillar(x,0,6,5,beam);
+            at(x,7,5,stone);
+            for (int z=4;z<=5;z++){
+                if(z==4)log(x,4,z,beam,Direction.Axis.Z);
+                if(!has(x,8,z)) at(x,8,z,stone);
+            }
+            at(2*s,1,5,beam);
+            light(2*s,2,5);
+            if(tier>=4){
+                at(2*s,5,5,beam);
+                light(2*s,6,5);
+                at(3*s,5,5,flat()?cap:SPRUCE_FENCE);
+                clear(3*s,6,5);
+            }
+            for(int z=-2;z<=1;z++){
+                if(z==0)continue;
+                at(3*s,5,z,z==1?CARTOGRAPHY_TABLE:BOOKSHELF);
+                if(z==1)light(3*s,6,z);
+            }
+        }
+        for(int x=-1;x<=1;x++){
+            table(x,5,0);
+            if(x!=0)stool(x,5,1,SOUTH);
+        }
+        // Sloping roof ends at the balcony. The other traditions use an open lintel.
+        if(!has(0,9,5) && !has(0,10,5) && !has(0,11,5)){
+            for(int x=-4;x<=4;x++){
+                if(!has(x,8,4))at(x,8,4,flat()?stone:SPRUCE_PLANKS);
+                if(!has(x,8,5))log(x,8,5,flat()?stone:beam,Direction.Axis.X);
+                if(Math.abs(x)==3)corbel(x,7,5,stoneStep,x>0?EAST:WEST);
+                if(Math.abs(x)<=3)at(x,9,5,cap);
+            }
+        }
+        lanternTower(h);
+        if(tier==5) {
+            // Recessed upper reading room and side loggias. The service nook at (2,1,0)
+            // and the line from the entrance to the ladder stay entirely free.
+            for(int s:BOTH){
+                int x=s*5;
+                for(int z=-3;z<=3;z++){
+                    if(Math.abs(z)==3){
+                        pillar(x,0,6,z,beam);
+                        at(x,7,z,stone);
+                    } else {
+                        at(x,4,z,flat()?stone:SPRUCE_PLANKS);
+                        at(x,5,z,flat()?cap:SPRUCE_FENCE);
+                        if(Math.abs(z)==2)corbel(x,3,z,stoneStep,z<0?NORTH:SOUTH);
+                    }
+                    if(!has(x,8,z)&&!has(x,7,z))top(x,7,z,flat()?cap:SPRUCE_SLAB);
+                }
+                at(x,5,0,beam);
+                light(x,6,0);
+                at(3*s,6,-2,BOOKSHELF);
+                at(3*s,6,-1,POTTED_AZURE_BLUET);
+                for(int z:new int[]{-1,1}){
+                    window(4*s,6,z,s<0?WEST:EAST);
+                }
+            }
+            for(int i=-1;i<=1;i++) at(i,5,5,i==0?feature():flat()?cap:SPRUCE_FENCE);
+            at(0,6,5,LANTERN);
+        }
+    }
+
     private void entryUpper() {
         var lower = SPRUCE_DOOR.defaultBlockState().setValue(HORIZONTAL_FACING, NORTH);
         at(0, 5, 3, lower);
@@ -299,7 +481,16 @@ final class Residences extends PlanBuilder {
                 at(0, crown + 4, s, arid ? cap : COPPER_LIP);
                 at(s, crown + 4, 0, arid ? cap : COPPER_LIP);
             }
-            at(0, crown + 5, 0, END_ROD);
+            if(tailored){
+                for(int dx:BOTH)for(int dz:BOTH)
+                    at(dx,crown+4,dz,arid?cap:COPPER_LIP);
+                for(int s:BOTH) {
+                    face(s,crown+4,0,arid?stoneStep:COPPER_STEPS,s<0?EAST:WEST);
+                    face(0,crown+4,s,arid?stoneStep:COPPER_STEPS,s<0?SOUTH:NORTH);
+                }
+                at(0,crown+5,0,arid?feature():COPPER);
+                at(0,crown+6,0,END_ROD);
+            } else at(0, crown + 5, 0, END_ROD);
         }
     }
 

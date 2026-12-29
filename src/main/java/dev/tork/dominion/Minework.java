@@ -225,7 +225,7 @@ final class Minework {
     private static void dig(Citizen worker, ServerLevel w, Building b, Cell next) {
         var c = worker.city;
         var p = worker.worker;
-        if (b.original08 && b.shaftMouth < 3) {
+        if (b.asBuilt == Architecture.Edition.V08 && b.shaftMouth < 3) {
             var cell = STAIRS[b.shaftMouth];
             var at = b.origin.local(b.turn, cell[0], 0, cell[1]).pos();
             var state = w.getBlockState(at);

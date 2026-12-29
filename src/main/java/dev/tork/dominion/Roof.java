@@ -61,7 +61,7 @@ final class Roof {
                                     || p.kind == Kind.STORE
                                     || p.kind == Kind.GARAGE));
         boolean copper =
-                t >= 4
+                !p.tailored && t >= 4
                         && (style == Region.Style.GARDEN
                                 || style == Region.Style.COAST
                                 || p.kind == Kind.HALL
@@ -92,6 +92,7 @@ final class Roof {
                                 ? DEEPSLATE_TILE_SLAB
                                 : clay ? MUD_BRICK_SLAB : bamboo ? BAMBOO_MOSAIC_SLAB : SPRUCE_SLAB;
         verge =
+                p.tailored ? (t==5 && !p.flat()?POLISHED_ANDESITE_STAIRS:p.stoneStep) :
                 p.starter
                         ? COBBLESTONE_STAIRS
                         : t < 3
@@ -171,6 +172,20 @@ final class Roof {
                     case TROPICS -> d * 2 + (d > 1 && r != Region.SPARSE_JUNGLE ? 2 : 0);
                     default -> 0;
                 };
+        if (p.tailored) {
+            // Start the overhang one full block below the wall plate. Meadow and swamp
+            // already have their second course on the plate in the original profile.
+            if (style == Region.Style.MEADOW && r != Region.SUNFLOWER_PLAINS ||
+                    r == Region.SWAMP || r == Region.CHERRY_GROVE) {
+                if(d == 0)rise -= 2;
+            } else if (style == Region.Style.SAVANNA || r == Region.WARM_OCEAN ||
+                    r == Region.MUSHROOM_FIELDS || r == Region.BIRCH_FOREST ||
+                    style == Region.Style.COAST && !p.cold() && r!=Region.RIVER ||
+                    r==Region.SUNFLOWER_PLAINS) {
+                rise=Math.max(0,rise-1);
+                if(d==0)rise=-2;
+            } else rise-=2;
+        }
         Direction facing =
                 along
                         ? (z * 2 <= q.back + q.front ? SOUTH : NORTH)
@@ -202,6 +217,11 @@ final class Roof {
     private void place() {
         if (p.flat()) {
             terrace();
+            if(p.tailored) coping();
+            return;
+        }
+        if(p.tailored){
+            framed();
             return;
         }
         for (int x = -a - 1; x <= a + 1; x++)
@@ -294,6 +314,138 @@ final class Roof {
         if (t >= 5 && a >= 3 && !corner && p.kind != Kind.LAB && p.kind != Kind.HALL) dormer(1);
     }
 
+    /**
+     * The inside and outside edges of a rake climb together. Start with the visible tile,
+     * then fit the soffit to the height of the tile immediately downhill. This works in
+     * either direction and also for both wings of a corner house.
+     */
+    private void framed(){
+        boolean gallery=p.kind==Kind.HALL && t>=3 && sample(0,b+1).rim && top(0,b+1)>y+1;
+        for(int x=-a-1;x<=a+1;x++){
+            for(int z=-b-1;z<=b+1;z++){
+                Sample s=sample(x,z);
+                if(s==null) continue;
+                int h=y+s.rise/2;
+                boolean rim=s.rim && !(gallery && z==b+1);
+                boolean half=s.rise%2==0;
+
+                if(part(x,z)){
+                    if(side(x,z)) infill(x,z,h);
+                    else {
+                        // A thin lining follows the actual slope, leaving the loft hollow.
+                        int low=Math.min(Math.min(top(x-1,z),top(x+1,z)),Math.min(top(x,z-1),top(x,z+1)));
+                        if(h>y && !p.starter && t>=3) p.top(x,y,z,SPRUCE_SLAB);
+                        if(h>y) {
+                            if(h-low>1)p.pillar(x,Math.max(y,low),h-1,z,tile);
+                            if(s.ridge || s.rise%2!=0 || h-low>1)p.at(x,h-1,z,tile);
+                            else p.corbel(x,h-1,z,step,s.facing.getOpposite());
+                        }
+                    }
+                } else if(rim) {
+                    soffit(x,z,s,h);
+                } else if(gallery && z==b+1) {
+                    if(h>y)p.pillar(x,y,h-1,z,x==0?p.beam:p.wall);
+                    if(h==y) p.at(x,h-1,z,p.beam);
+                    if(h>y)p.log(x,y,z,p.beam,Direction.Axis.X);
+                } else if(h>y){
+                    p.at(x,h-1,z,tile);
+                }
+                finishCourse(x,z,s,h,rim,half);
+                if(gallery && z==b+1){
+                    soffit(x,z+1,s,h);
+                    finishCourse(x,z+1,s,h,true,half);
+                }
+            }
+        }
+        if(style==Region.Style.TROPICS || r==Region.CHERRY_GROVE){
+            for(int sx:PlanBuilder.BOTH)for(int sz:PlanBuilder.BOTH) {
+                if(corner && sx>0 && sz>0)continue;
+                int x=(a+1)*sx,z=(b+1)*sz,h=top(x,z);
+                p.at(x,h,z,tile);
+                p.at(x,h+1,z,p.cap);
+                if(r==Region.CHERRY_GROVE)p.at(x,h-1,z,p.lintel);
+            }
+        }
+        if(t>=3 && !corner && a>=3 && top(0,b+1)>=y+3 && sample(0,b+1).rim) {
+            // A single colour accent set back below the stone outline.
+            int z=gallery?b+1:b;
+            p.at(0,y+1,z,p.cloth);
+            if(t>=4 && p.kind==Kind.HALL && top(0,z)>y+3){
+                for(int s:PlanBuilder.BOTH)p.at(s,y+1,z,p.wall);
+            }
+        }
+        // A real dormer needs a front-facing pitch. Keep the two gables legible otherwise.
+        if (p.kind==Kind.HOME && !corner && t>=4 && !sample(0,b+1).rim &&
+                top(0,b-1)>top(0,b+1) && a>=4) {
+            dormer(-1);
+            if(t>=5)dormer(1);
+        }
+    }
+
+    private void infill(int x,int z,int h){
+        boolean end = Math.abs(z)==b || corner && z==1 && x>=1;
+        int offset=end?x:z;
+        for(int i=y;i<h;i++){
+            if(i==y || offset==0) p.log(x,i,z,p.beam,i==y ? end?Direction.Axis.X:Direction.Axis.Z:Direction.Axis.Y);
+            else if(t>=2 && i==y+1 && h>=y+3 && Math.abs(offset)==1)
+                p.window(x,i,z,end?(z>0?SOUTH:NORTH):(x>0?EAST:WEST));
+            else p.at(x,i,z,p.wall);
+        }
+    }
+
+    private void soffit(int x,int z,Sample s,int h){
+        if(h<=y-1)return;
+        if(corner && r==Region.CHERRY_GROVE && h==y)p.at(x,y-1,z,p.lintel);
+        Direction out=s.facing.getOpposite();
+        // An inverted stair under every straight course forms an unbroken diagonal.
+        // Steeper northern gables need extra masonry at the changes of pitch.
+        int support=top(x+out.getStepX(), Math.min(b+1,z)+out.getStepZ());
+        Block trim=t==5?POLISHED_ANDESITE:p.stone;
+        if(support<h-1)p.pillar(x,Math.max(y-1,support+1),h-1,z,trim);
+        if(s.ridge) p.at(x,h-1,z,trim);
+        else if(support<h)p.corbel(x,Math.max(y-1,support),z,verge,out);
+    }
+
+    private void finishCourse(int x,int z,Sample s,int h,boolean rim,boolean half) {
+        Block block=rim || s.ridge ? (t==5 ? POLISHED_ANDESITE : p.stone) : tile;
+        Block slab=rim || s.ridge ? (t==5 ? POLISHED_ANDESITE_SLAB : p.cap) : lip;
+        if(!half) p.at(x,h,z,block);
+        else if(s.ridge || style==Region.Style.SAVANNA || style==Region.Style.COAST && !p.cold() && r!=Region.RIVER)
+            p.at(x,h,z,slab);
+        else p.face(x,h,z,rim?verge:step,s.facing);
+    }
+
+    /** Thin projecting drip edges keep the flat roofs flat. Vaults have a stepped stone brow. */
+    private void coping(){
+        boolean cave=style==Region.Style.CAVES;
+        for(int s:PlanBuilder.BOTH) {
+            int end=corner && s>0 ? 1 : b;
+            for(int z=-b;z<=end;z++){
+                int x=s*(a+1);
+                if(z==-b || z==end) p.corbel(x,y,z,p.stoneStep,s<0?EAST:WEST);
+                else if(t>1 || cave) p.top(x,y,z,p.cap);
+            }
+            int right=corner&&s>0?1:a;
+            for(int x=-a;x<=right;x++){
+                int z=s*(b+1);
+                if (cave) {
+                    int d=Math.min(3, (a+2-Math.abs(x))/2);
+                    if (Math.abs(x)>0)p.face(x,y+d-1,z,p.stoneStep,x<0?EAST:WEST);
+                    else p.at(x,y+d-1,z,p.feature());
+                    p.at(x,y+d,z,p.cap);
+                } else if(x==-a || x==right || t>=3 && x==0){
+                    p.corbel(x,y,z,p.stoneStep,s<0?SOUTH:NORTH);
+                } else p.top(x,y,z,p.cap);
+            }
+        }
+        if (p.desert) {
+            for(int x=1-a;x<a;x++){
+                if(corner && x>=1)continue;
+                p.at(x,y+1,b,p.cap);
+            }
+        }
+    }
+
     private void dormer(int side) {
         int x = side * Math.max(2, a - 2);
         int z = b - 1;
@@ -318,7 +470,17 @@ final class Roof {
                 }
             }
         }
-        p.at(x, h + 2, b + 1, lip);
+        if(p.tailored) {
+            // Leave a clear reveal on the back of the pane. Bracket the hood against both jambs.
+            p.clear(x,h+1,b-1);
+            p.window(x,h+1,b,SOUTH);
+            p.at(x,h+2,b+1,t==5?POLISHED_ANDESITE:p.stone);
+            p.at(x,h+3,b+1,t==5?POLISHED_ANDESITE_SLAB:p.cap);
+            for(int s:PlanBuilder.BOTH){
+                p.face(x+s,h+2,b+1,verge,s<0?EAST:WEST);
+                p.corbel(x+s,h+1,b+1,SPRUCE_STAIRS,NORTH);
+            }
+        } else p.at(x,h+2,b+1,lip);
     }
 
     private void terrace() {

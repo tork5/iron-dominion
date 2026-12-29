@@ -199,7 +199,9 @@ public final class StructureChecks {
                                 "minecraft:"
                                         + style.name().toLowerCase(java.util.Locale.ROOT)
                                         + "_door";
-                        if (need.getOrDefault(door, 0) != 1)
+                        // At III a second door opens onto the recessed upstairs gallery.
+                        int entrances=kind==Kind.HOME && tier>=3 ? 2 : 1;
+                        if (need.getOrDefault(door, 0) != entrances)
                             throw new AssertionError(
                                     "door counted or styled incorrectly "
                                             + style

@@ -58,5 +58,11 @@ final class StudioEdits {
             if (e.value == null) b.blocks.remove(e.cell);
             else b.blocks.put(e.cell, e.value);
         }
+        // Only the shaft of the left porch column changes. Keep both masonry capitals and eaves.
+        if (b.design.revised() && b.tier == 4) {
+            for (int y = 0; y <= 6; y++) {
+                b.at(-4, y, 5, Objects.requireNonNull(b.blocks.get(new BlockPos(4, y, 5))));
+            }
+        }
     }
 }

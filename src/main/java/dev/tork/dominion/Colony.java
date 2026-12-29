@@ -160,7 +160,7 @@ public final class Colony {
     public Colony(
             String name, UUID owner, String ownerName, Point pos, int turn, int color, int speed) {
         this.id = UUID.randomUUID();
-        format = 9;
+        format = 10;
         this.owner = owner;
         this.ownerName = ownerName;
         this.name = name;

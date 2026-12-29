@@ -25,6 +25,7 @@ final class PublicBuildings extends PlanBuilder {
                 && tier == 1
                 && (kind == Kind.LAB || kind == Kind.STAFF || kind == Kind.LIBRARY)) {
             firstStudy();
+            if(tailored) street(2,4);
             return;
         }
         int a = kind.r - 1;
@@ -33,7 +34,7 @@ final class PublicBuildings extends PlanBuilder {
         shell(a, a, floors, 0, false);
         roof(a, a, height);
         frontage(a, a, height, 0, false);
-        if (tier >= 2) fittings(a, height);
+        if (tier >= 2 && !tailored) fittings(a, height);
         if (floors > 1) loft(a);
         switch (kind) {
             case WORKSHOP, BUILDER -> construction(height);
@@ -46,6 +47,208 @@ final class PublicBuildings extends PlanBuilder {
             case LAB -> observatory(height);
             case STAFF -> headquarters(height);
             default -> throw new IllegalArgumentException(kind.name());
+        }
+        if(tailored)street(a,height);
+    }
+
+    /**
+     * Give each workplace a recognisable street face at level I. Keep all props off the delivery
+     * route and well away from the containers which are carried over when an order is upgraded.
+     */
+    private void street(int a,int h) {
+        int front=a+1;
+        if(tier==5 && (kind==Kind.LIBRARY || kind==Kind.SCHOOL || kind==Kind.LAB)) {
+            // Light through a ribbon of clear panes above the covered reading benches.
+            int side=kind==Kind.LAB?-1:1;
+            int x=side*front;
+            for(int z=-a;z<=a;z++) {
+                if (Math.abs(z)==a) {
+                    pillar(x,4,6,z,beam);
+                    if(!has(x,7,z)) at(x,7,z,stone);
+                } else {
+                    if(z==0 && kind==Kind.LAB)continue;
+                    at(x,4,z,stone);
+                    at(x,5,z,flat()?cap:SPRUCE_TRAPDOOR);
+                    if(!has(x,7,z))top(x,7,z,flat()?cap:SPRUCE_SLAB);
+                    if(Math.abs(z)==a-1) {
+                        at(x,5,z,beam);
+                        light(x,6,z);
+                    }
+                }
+            }
+        }
+        switch(kind){
+            case BUILDER -> {
+                // A short workbench and an end-grain sample on the left of the lumber rack.
+                for(int z=-1;z<=1;z++){
+                    at(-3,0,z,stone);
+                    if(z==0) table(-3,1,z);
+                    else face(-3,1,z,SPRUCE_STAIRS,z<0?NORTH:SOUTH);
+                }
+                log(-2,3,front,beam,Direction.Axis.Z);
+                if (tier>=2) {
+                    at(-3,1,-1,CRAFTING_TABLE);
+                    for(int z=-2;z<=2;z++){
+                        if(!has(-3,3,z)) top(-3,3,z,SPRUCE_SLAB);
+                        if(Math.abs(z)==2){
+                            at(-3,0,z,beam);
+                            pillar(-3,1,2,z,SPRUCE_FENCE);
+                        }
+                    }
+                }
+                if(tier>=3){
+                    at(-2,0,front,beam);
+                    at(-2,1,front,beam);
+                    light(-2,2,front);
+                }
+            }
+            case WORKSHOP -> {
+                // The stone end of this shop has a hearth. Leave the tool side in timber.
+                if(tier==1)flue(-2,-2,0,Roof.peak(this,2,2,h,-2,-2)+1);
+                for(int z=-1;z<=1;z++){
+                    at(-3,0,z,stone);
+                    if(z==0)face(-3,1,z,FURNACE,WEST);
+                    else at(-3,1,z,z==1 && tier>=2?STONECUTTER:stone);
+                }
+                if(tier>=2) {
+                    log(-2,0,front,beam,Direction.Axis.Y);
+                    for(int z=-2;z<=2;z++){
+                        if(Math.abs(z)==2)pillar(-3,0,2,z,stone);
+                        if(!has(-3,3,z))top(-3,3,z,cap);
+                    }
+                }
+            }
+            case STORE -> {
+                // A shuttered loading bay and a covered side stack distinguish it from a house.
+                for(int s:BOTH){
+                    at(s,1,a,beam);
+                    at(s,2,a,SPRUCE_TRAPDOOR.defaultBlockState().setValue(HORIZONTAL_FACING,SOUTH).setValue(OPEN,true));
+                }
+                for(int z=-2;z<=2;z++){
+                    if(!has(-3,3,z)) top(-3,3,z,flat()?cap:SPRUCE_SLAB);
+                    if(Math.abs(z)==2)pillar(-3,1,2,z,beam);
+                    else if(z==0 || tier>=3)at(-3,1,z,tier>=2?HAY_BLOCK:SPRUCE_PLANKS);
+                }
+                if(tier>=3) for(int s:BOTH)at(s,6,2,s<0?beam:lintel);
+            }
+            case SCHOOL -> {
+                // Reading tables and a projecting pair of books under the covered recess.
+                for(int s:BOTH){
+                    int x=s*3;
+                    at(x,0,front,stone);
+                    at(x,1,front,tier>=3?BOOKSHELF:CHISELED_BOOKSHELF);
+                    light(x,2,front);
+                }
+                if(tier<=2){
+                    for(int x=-1;x<=1;x++){
+                        at(x,0,-4,stone);
+                        if(x==0)table(x,1,-4);
+                        else stool(x,1,-4,x<0?WEST:EAST);
+                    }
+                } else {
+                    int apex=Roof.peak(this,3,3,h,0,0)+4;
+                    for(int s:BOTH){
+                        face(s,apex,1,stoneStep,s<0?EAST:WEST);
+                        corbel(s,apex-1,1,SPRUCE_STAIRS,NORTH);
+                    }
+                    at(0,apex,1,cap);
+                }
+            }
+            case LIBRARY -> {
+                // Bookcases framed like the ends of the old hall. No rare shelves in the starter.
+                for(int s:BOTH){
+                    int x=s*a;
+                    at(x,0,front,beam);
+                    at(x,1,front,tier>=3?BOOKSHELF:CHISELED_BOOKSHELF);
+                    if(tier>=2){
+                        at(x,2,front,tier>=3?BOOKSHELF:CHISELED_BOOKSHELF);
+                        if(!has(x,3,front))top(x,3,front,SPRUCE_SLAB);
+                        if(a>2){
+                            at(2*s,1,front,beam);
+                            light(2*s,2,front);
+                        }
+                    }
+                }
+            }
+            case CLINIC -> {
+                // Bring the sign in front of the roof trim. A low tiled hood covers the entrance.
+                for(int x=-1;x<=1;x++){
+                    for(int dy=0;dy<3;dy++){
+                        boolean cross=x==0 || dy==1;
+                        at(x,h+dy,front,cross?DYED_TERRACOTTA.red():tier>=3?CALCITE:SMOOTH_SANDSTONE);
+                        at(x,h+dy,a,wall);
+                    }
+                    if(x==0)at(x,h+3,front,cap);
+                    else face(x,h+3,front,stoneStep,x<0?EAST:WEST);
+                }
+                if(tier>=2)for(int s:BOTH){
+                    at(3*s,0,1,stone);
+                    at(3*s,1,1,SPRUCE_SLAB);
+                    if(tier>=3){
+                        at(3*s,1,1,beam);
+                        at(3*s,2,1,s<0?POTTED_DANDELION:POTTED_AZURE_BLUET);
+                    }
+                }
+            }
+            case CANTEEN -> {
+                // The counter and serving queue are still indoors. The awning only marks the door.
+                for(int s:BOTH) {
+                    at(3*s,0,front,stone);
+                    at(3*s,1,front,COMPOSTER);
+                    bush(3*s,2,front,tier>=3);
+                }
+                if(tier>=2){
+                    for(int x=-2;x<=2;x++) {
+                        if(Math.abs(x)==2)log(x,3,front,beam,Direction.Axis.Z);
+                        else at(x,3,front,x==0?cloth:WOOL.white());
+                    }
+                    at(-2,1,front,beam);
+                    light(-2,2,front);
+                }
+            }
+            case BARRACKS -> {
+                for(int s:BOTH){
+                    int x=3*s;
+                    pillar(x,0,2,front,stone);
+                    if(!has(x,3,front))at(x,3,front,cap);
+                    at(x,1,front,feature());
+                    if(tier>=3){
+                        // Shield motif cut into the projecting corner, no roof flags.
+                        at(x,2,front,cloth);
+                        at(2*s,1,front,beam);
+                        light(2*s,2,front);
+                    }
+                    if(tier>=4){
+                        at(x,4,front,feature());
+                        at(x,5,front,stone);
+                    }
+                }
+            }
+            case STAFF -> {
+                for(int s:BOTH){
+                    log(s,3,a,beam,Direction.Axis.Z);
+                    if(tier>=2) {
+                        pillar(s*3,0,2,front,stone);
+                        face(s*3,3,front,stoneStep,NORTH);
+                        at(s*2,1,front,beam);
+                        light(s*2,2,front);
+                    }
+                }
+                if(tier>=3)at(0,3,front,feature());
+            }
+            case LAB -> {
+                if(tier>=2){
+                    // Stone pedestals isolate the optical instruments from the roof and the doorway.
+                    for(int s:BOTH) {
+                        at(3*s,0,front,beam);
+                        at(3*s,1,front,stone);
+                        at(3*s,2,front,tier>2?STAINED_GLASS.lightBlue():GLASS);
+                        if(!has(3*s,3,front))at(3*s,3,front,cap);
+                    }
+                    at(0,3,a,tier>=4?SEA_LANTERN:GLASS);
+                }
+            }
+            default -> throw new IllegalStateException(kind.name());
         }
     }
 
@@ -147,11 +350,20 @@ final class PublicBuildings extends PlanBuilder {
     }
 
     private void sideHoist(int a, int h, Block load) {
-        int end = Roof.peak(this, a, a, h, a, 0) + 3;
+        int end = Roof.peak(this, a, a, h, a, 0) + (tailored ? 4 : 3);
         pillar(a, 1, end, 0, beam);
         for (int z = 0; z <= a + 1; z++) log(a, end, z, beam, Direction.Axis.Z);
         pillar(a, end - 2, end - 1, a + 1, IRON_CHAIN);
         at(a, end - 3, a + 1, load);
+        if(tailored){
+            // Return the crane brace to its own upright. A short gap shows the suspended load.
+            at(a,0,0,beam);
+            corbel(a,end-1,1,SPRUCE_STAIRS,NORTH);
+            if(tier>=4)at(a,end-1,0,feature());
+            if(!has(a,end-4,a+1)) {
+                log(a,end-3,a+1,load,Direction.Axis.Z);
+            }
+        }
         at(a, end + 1, 0, cap);
         if (tier >= 4) for (int z = -2; z <= -1; z++) at(a, end, z, stone);
         if (tier == 5) light(a, end + 1, -2);

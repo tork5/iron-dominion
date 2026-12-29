@@ -29,7 +29,7 @@ abstract class PlanBuilder {
     final HouseForm form;
     final CityColor color;
     final Block beam, stone, wall, cap, stoneStep, lintel, cloth;
-    final boolean starter, desert, mesa, arid;
+    final boolean starter, desert, mesa, arid, tailored;
     final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
     private final Map<BlockPos, Direction> glazing = new HashMap<>();
 
@@ -39,6 +39,8 @@ abstract class PlanBuilder {
         tier = design.tier();
         region = design.region();
         style = region.style;
+        // Apply the hand-built halls to their exact original base, not to the procedural revision.
+        tailored = design.revised() && !(kind == Kind.HALL && region == Region.PLAINS && tier <= 4);
         form = design.form();
         color = CityColor.at(design.color());
         starter = tier == 1 && kind.era <= 1 && !kind.enemy();
@@ -70,6 +72,7 @@ abstract class PlanBuilder {
                                     default -> DEEPSLATE_BRICK_STAIRS;
                                 };
         cap =
+                tailored && !arid && tier == 3 ? POLISHED_TUFF_SLAB :
                 desert
                         ? SANDSTONE_SLAB
                         : mesa
@@ -114,7 +117,7 @@ abstract class PlanBuilder {
                                     : tier == 2
                                             ? STRIPPED_SPRUCE_LOG
                                             : tier == 3
-                                                    ? DYED_TERRACOTTA.white()
+                                                    ? (tailored ? POLISHED_DIORITE : DYED_TERRACOTTA.white())
                                                     : tier == 4 ? CALCITE : SMOOTH_QUARTZ;
                 };
         lintel = arid ? beam : SPRUCE_PLANKS;
@@ -378,11 +381,11 @@ abstract class PlanBuilder {
                         at(x, y, z, arid && floor == 0 ? stone : SPRUCE_PLANKS);
                         continue;
                     }
-                    at(x, y, z, y == 0 ? stone : beam);
+                    at(x, y, z, y == 0 && !(tailored && timberLine) ? stone : beam);
                     if (threshold && floor == 0) continue;
                     if (timberLine) {
                         pillar(x, y + 1, y + 3, z, beam);
-                        if (tier >= 3 && y == 0 && corner) at(x, 1, z, stone);
+                        if (!tailored && tier >= 3 && y == 0 && corner) at(x, 1, z, stone);
                         continue;
                     }
                     Block sill =
@@ -392,12 +395,14 @@ abstract class PlanBuilder {
                                             || (tier > 1 && floor == 0)
                                     ? stone
                                     : wall;
+                    if (tailored && !flat() && (tier >= 3 || y > 0)) sill = wall;
                     at(x, y + 1, z, sill);
                     Direction normal = fx ? (x >= 0 ? EAST : WEST) : (z > 0 ? SOUTH : NORTH);
                     boolean glazed = bay && !(arid && x % 2 == 0 && fx && Math.abs(z) == 2);
                     if (glazed) window(x, y + 2, z, normal);
                     else at(x, y + 2, z, wall);
                     if (glazed
+                            && !(tailored && floor == floors - 1 && !flat())
                             && (tier >= 3
                                     || (region == Region.BIRCH_FOREST
                                                     || style == Region.Style.TROPICS)
@@ -411,7 +416,8 @@ abstract class PlanBuilder {
         entry(door, b);
         for (int x = -1; x <= 1; x++) {
             int next = door + x;
-            face(next, 0, b + 1, stoneStep, NORTH);
+            if (tailored && kind.depth() > b + 1) at(next, 0, b+1, stone);
+            else face(next, 0, b + 1, stoneStep, NORTH);
             if (kind.depth() > b + 1) face(next, 0, b + 2, stoneStep, NORTH);
         }
         if (!angle && a >= 3 && floors > 1) {
@@ -420,11 +426,113 @@ abstract class PlanBuilder {
                 for (int x = 1 - a; x < a; x++) log(x, 4, s * b, beam, Direction.Axis.X);
             }
         }
-        porch(a, b, door, angle);
+        if (tailored) portico(a, b, door, angle, floors > 1);
+        else porch(a, b, door, angle);
         // Keep a continuous walkable path even where the facade has a deep canopy.
         for (int z = b + 1; z <= kind.depth(); z++) {
             clear(door, 1, z);
             clear(door, 2, z);
+        }
+    }
+
+    /** One stone landing with a single leading stair, framed by a pair of through-posts. */
+    private void portico(int a, int b, int door, boolean angle, boolean upper) {
+        boolean hall=kind==Kind.HALL;
+        boolean veranda=hall || style==Region.Style.COAST || style==Region.Style.TROPICS ||
+                style==Region.Style.MARSH || style==Region.Style.SAVANNA;
+        int span=angle?2:Math.min(a-Math.abs(door),veranda || upper ? a : 2);
+        int face=b+1;
+        int end=hall?b+2:face;
+        int approach=Math.min(kind.depth(),b+2);
+        Block brace=flat()? beam : tier <= 2 ? SPRUCE_FENCE : beam;
+        for(int dx=-span;dx<=span;dx++){
+            int x=door+dx, d=Math.abs(dx);
+            for(int z=face;z<=end;z++){
+                if(z==approach && d<=1) face(x,0,z,stoneStep,NORTH);
+                else at(x,0,z,d==span && z==end && tier>=3?beam:stone);
+                if(upper){
+                    at(x,4,z,flat()?stone:SPRUCE_PLANKS);
+                    if(z==end) {
+                        if(d==span) pillar(x,5,7,z,beam);
+                        else at(x,5,z,flat()?cap:SPRUCE_FENCE);
+                        if(tier>=4 && d==span-1 && span>=3) {
+                            at(x,5,z,beam);
+                            light(x,6,z);
+                        }
+                    }
+                } else if(flat()) {
+                    top(x,3,z,cap);
+                    if(d==span-1 && span>=2)corbel(x,3,z,stoneStep,dx<0?WEST:EAST);
+                } else {
+                    // A half-block lift at each shoulder, with a thin lip at the edge.
+                    if(d==span)at(x,3,z,SPRUCE_SLAB);
+                    else if(d==span-1 || (!hall && span<=2)) top(x,3,z,SPRUCE_SLAB);
+                    else at(x,4,z,SPRUCE_SLAB);
+                }
+            }
+            if(d==span){
+                pillar(x,1,upper?3:2,end,brace);
+                if(hall && end>face && !upper)at(x,1,face,SPRUCE_FENCE);
+            } else if(d>1 && (tier>=2 || style==Region.Style.MARSH)){
+                at(x,1,end,flat()?cap:SPRUCE_FENCE);
+            }
+            if(upper && d==span-1 && span>1)corbel(x,3,end,flat()?stoneStep:SPRUCE_STAIRS,dx<0?WEST:EAST);
+        }
+        // Keep both the night route and the headroom of the stairs unobstructed.
+        if (span>1 && !upper && !hall && !flat() && end==face)
+            top(door,3,face,SPRUCE_SLAB);
+        if(tier>=3) at(door,3,b,cloth);
+    }
+
+    /** Street furniture sits clear of the steps, the corners carry the overhanging floor. */
+    private void bayDetails(int a,int b,int height,int door,boolean angle){
+        for(int s:BOTH){
+            if(angle && s>0) continue;
+            int x=a*s,z=b+1;
+            if(kind!=Kind.HALL && !has(x,2,z)){
+                at(x,0,z,stone);
+                at(x,1,z,flat()?stone:beam);
+                light(x,2,z);
+            }
+            if(tier>=3){
+                int outer=x+s;
+                for(int wallZ:new int[]{b,-b}){
+                    at(outer,0,wallZ,beam);
+                    pillar(outer,1,2,wallZ,beam);
+                    corbel(outer,3,wallZ,flat()?stoneStep:SPRUCE_STAIRS,s<0?EAST:WEST);
+                }
+                if(height>=8) {
+                    for(int zz=-b;zz<=b;zz++){
+                        if(zz==-b || zz==b || tier>=4 && zz==0)at(outer,4,zz,stone);
+                        else top(outer,4,zz,cap);
+                    }
+                }
+            }
+            if(tier>=2 && a>=3) {
+                at(x,0,-b-1,stone);
+                at(x,1,-b-1,tier==2?cap:beam);
+                at(x-s,0,-b-1,stone);
+                if(tier>=3)bush(x-s,1,-b-1,tier>=4 && !cold());
+                else at(x-s,1,-b-1,cap);
+                if(tier>=4)light(x,2,-b-1);
+            }
+        }
+        if(height<8 || kind==Kind.HALL)return;
+        // The gallery is reachable, not just a rail in front of a window.
+        if(kind==Kind.HOME){
+            var lower=SPRUCE_DOOR.defaultBlockState().setValue(HORIZONTAL_FACING,NORTH);
+            for(int s:BOTH)pillar(door+s,5,7,b-1,beam);
+            at(door,5,b-1,lower);
+            at(door,6,b-1,lower.setValue(DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));
+            at(door,7,b-1,lintel);
+            clear(door,5,b);
+            clear(door,6,b);
+            at(door,7,b,cloth);
+        }
+        if(angle)return;
+        for(int s:BOTH){
+            if(!has(a*s,8,b+1) && !has(a*s,7,b+1))continue;
+            corbel((a-1)*s,7,b+1,flat()?stoneStep:SPRUCE_STAIRS,s<0?WEST:EAST);
         }
     }
 
@@ -487,6 +595,10 @@ abstract class PlanBuilder {
 
     /** Street level silhouettes change before the building grows another storey. */
     final void frontage(int a, int b, int height, int door, boolean angle) {
+        if(tailored) {
+            bayDetails(a,b,height,door,angle);
+            return;
+        }
         for (int s : BOTH) {
             if (angle && s > 0) continue;
             int x = a * s, z = b + 1;

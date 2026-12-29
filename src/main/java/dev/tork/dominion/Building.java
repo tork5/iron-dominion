@@ -9,7 +9,19 @@ public final class Building {
     public boolean originalFarm;
 
     // Keep an old plan for existing blocks and paid orders. An upgrade can use current materials.
-    public boolean original08, order08;
+    public Architecture.Edition asBuilt = Architecture.CURRENT, asOrdered = Architecture.CURRENT;
+    // Read the two 0.9 flags once. Gson skips nulls on subsequent saves.
+    private Boolean original08, order08;
+
+    void restoreEditions(int format) {
+        if (format >= 10) return;
+        if (tier > 0 && !legacy)
+            asBuilt = format < 9 || Boolean.TRUE.equals(original08) ? Architecture.Edition.V08 : Architecture.Edition.V09;
+        if (pending() && !legacyOrder)
+            asOrdered = format < 9 || Boolean.TRUE.equals(order08) ? Architecture.Edition.V08 : Architecture.Edition.V09;
+        original08 = order08 = null;
+    }
+
     public int shaftMouth;
     transient int nextWatch, nextAlarm, nextReport;
     public transient Minework.Layout galleries;
@@ -28,7 +40,7 @@ public final class Building {
     }
 
     boolean cottage() {
-        return kind == Kind.HOME && tier == 1 && !legacy && !original08 && !order08;
+        return kind == Kind.HOME && tier == 1 && !legacy && asBuilt != Architecture.Edition.V08;
     }
 
     public int entranceX() {
@@ -50,6 +62,7 @@ public final class Building {
 
     public java.util.List<Architecture.Voxel> plan(int level, int color) {
         if (legacyOrder) return LegacyLayouts.original(this, level, color, previousOrder);
+        var edition = level == tier && !legacy ? asBuilt : asOrdered;
         var design =
                 Architecture.plan(
                         originalFarm && kind == Kind.FARM ? Kind.FIELD : kind,
@@ -59,8 +72,8 @@ public final class Building {
                         color,
                         district(),
                         form,
-                        order08 || original08 && level == tier);
-        return kind == Kind.MINE && shaftMouth > 0 && (order08 || original08 && level == tier)
+                        edition);
+        return kind == Kind.MINE && shaftMouth > 0 && edition == Architecture.Edition.V08
                 ? Minework.opened(this, design)
                 : design;
     }
@@ -285,7 +298,7 @@ public final class Building {
         paid = cost;
         clearWork();
         repairing = integrity < 100 || legacy;
-        order08 = original08 && repairing && !legacy;
+        asOrdered = repairing && !legacy ? asBuilt : Architecture.CURRENT;
         target = repairing ? tier : tier + 1;
         duration = repairing ? 12 : kind.seconds(target);
         placed = 0;
@@ -296,7 +309,7 @@ public final class Building {
     }
 
     public void completeAfterCancellation() {
-        order08 = false;
+        asOrdered = Architecture.CURRENT;
         legacyOrder = false;
         previousOrder = false;
         target = tier;
@@ -312,8 +325,8 @@ public final class Building {
     }
 
     public void complete() {
-        original08 = order08;
-        order08 = false;
+        asBuilt = asOrdered;
+        asOrdered = Architecture.CURRENT;
         galleries = null;
         legacy = legacyOrder;
         previousLayout = previousOrder;

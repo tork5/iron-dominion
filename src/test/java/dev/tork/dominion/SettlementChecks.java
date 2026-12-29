@@ -287,28 +287,28 @@ final class SettlementChecks {
                 earlier = layout.path;
             }
             mine.tier = mine.target = 1;
-            mine.original08 = true;
+            mine.asBuilt = Architecture.Edition.V08;
             var old = mine.existing(0);
             mine.shaftMouth = 3;
             var excavated = mine.existing(0);
             check(old.size() == excavated.size() + 3, "do not repair an entrance made by a miner");
             mine.integrity = 75;
             mine.start(new Cargo());
-            check(mine.order08 && mine.plan(1, 0).equals(excavated), "repair changed plan");
+            check(mine.asOrdered == Architecture.Edition.V08 && mine.plan(1, 0).equals(excavated), "repair changed plan");
             mine.complete();
             mine.tunnel = 21;
             mine.start(new Cargo());
-            check(!mine.order08 && mine.existing(0).equals(excavated), "old layout during upgrade");
+            check(mine.asOrdered == Architecture.CURRENT && mine.existing(0).equals(excavated), "old layout during upgrade");
             check(
                     mine.plan(2, 0).equals(Architecture.plan(Kind.MINE, 2, turn, false, 0)),
                     "new mine layout");
             mine.completeAfterCancellation();
             check(
-                    mine.original08 && mine.existing(0).equals(excavated),
+                    mine.asBuilt == Architecture.Edition.V08 && mine.existing(0).equals(excavated),
                     "cancel lost the original layout");
             mine.start(new Cargo());
             mine.complete();
-            check(!mine.original08 && mine.tunnel == 21, "upgrade reset shaft");
+            check(mine.asBuilt == Architecture.CURRENT && mine.tunnel == 21, "upgrade reset shaft");
         }
         for (var kind : List.of(Kind.MILL, Kind.FIELD, Kind.FARM)) {
             var post = new Building(104, kind, START, 3, 1);
@@ -327,7 +327,82 @@ final class SettlementChecks {
                     + " and three X/Z area types");
     }
 
+    private static void savedDesigns() {
+        for(int format: new int[] {8,9}) {
+            var c=new Colony("Город у реки",ID,"TorK",START,2,1,1);
+            c.civic.enabled=true;
+            c.format=format;
+            c.hall().tier=c.hall().target=4;
+            c.hall().region=Region.PLAINS;
+            var order=new Building(55,BUILDER,START.plus(25,0,0),1,0);
+            order.start(new Cargo());
+            order.placed=38;
+            order.need.put("minecraft:oak_planks",100);
+            order.supplied.put("minecraft:oak_planks",18);
+            c.plots.add(order);
+            c.conflict.fort=new Building(56,FORT,START.plus(65,0,0),1,3);
+            // Remove all the new fields, just as on disk before 0.10.
+            var stored=DominionData.JSON.toJsonTree(List.of(c)).getAsJsonArray();
+            for(var plot:stored.get(0).getAsJsonObject().getAsJsonArray("plots")){
+                var fields=plot.getAsJsonObject();
+                fields.remove("asBuilt");fields.remove("asOrdered");
+                if(format==9) {
+                    fields.addProperty("original08",false);
+                    fields.addProperty("order08",false);
+                }
+            }
+            var restored=DominionData.read(List.of(stored.toString()));
+            c=restored.cities.get(c.id);
+            var prior=format==8 ? Architecture.Edition.V08 : Architecture.Edition.V09;
+            var hall=c.hall();
+            var ref=Architecture.plan(HALL,4,hall.turn,false,c.color,Region.PLAINS,HouseForm.SQUARE,prior);
+            check(c.format==10 && hall.asBuilt==prior && hall.existing(c.color).equals(ref),"new roof charged on load");
+            check(c.conflict.fort.asBuilt==prior,"fort lost its original layout");
+            order=c.plots.get(1);
+            check(order.asOrdered==prior && order.placed==38 && order.remaining()==82,"paid order changed on load");
+            order.complete();
+            check(order.asBuilt==prior,"old order completed in different style");
+            hall.integrity=89;hall.start(new Cargo());
+            check(hall.asOrdered==prior && hall.plan(4,c.color).equals(ref),"new plan charged for repair");
+            hall.complete();
+            hall.start(new Cargo());
+            var remote=clientCopy(c).hall();
+            check(remote.existing(c.color).equals(ref) && remote.plan(5,c.color).equals(Architecture.plan(HALL,5,hall.turn,false,c.color,Region.PLAINS,HouseForm.SQUARE)),"coop preview");
+            var reload=DominionData.read(DominionData.write(restored)).cities.get(c.id).hall();
+            check(reload.asOrdered==Architecture.CURRENT && reload.asBuilt==prior,"second load lost active upgrade");
+            reload.completeAfterCancellation();
+            check(reload.existing(c.color).equals(ref),"cancellation changed paid structure");
+            reload.start(new Cargo());
+            reload.complete();
+            check(reload.asBuilt==Architecture.CURRENT && reload.tier==5,"did not adopt new plan");
+            if(format==9) {
+                var old=stored.get(0).getAsJsonObject().getAsJsonArray("plots");
+                old.get(0).getAsJsonObject().addProperty("original08",true);
+                old.get(1).getAsJsonObject().addProperty("order08",true);
+                var mixed=DominionData.read(List.of(stored.toString())).cities.get(c.id);
+                check(mixed.hall().asBuilt==Architecture.Edition.V08 && mixed.plots.get(1).asOrdered==Architecture.Edition.V08 && mixed.conflict.fort.asBuilt==prior,"0.8 colony saved in 0.9");
+            }
+        }
+        for(int turn=0;turn<4;turn++)for(int color=0;color<16;color++)for(int tier=1;tier<=4;tier++){
+            var before=Architecture.plan(HALL,tier,turn,false,color,Region.PLAINS,HouseForm.SQUARE,Architecture.Edition.V09);
+            var after=Architecture.plan(HALL,tier,turn,false,color,Region.PLAINS,HouseForm.SQUARE);
+            int edits=0;
+            check(before.size()==after.size(),"unexpected edits to imported hall");
+            for(int i=0;i<before.size();i++) {
+                var v=after.get(i);
+                if(v.equals(before.get(i)))continue;
+                var p=v.offset().rotate(net.minecraft.world.level.block.Rotation.values()[(4-turn)&3]);
+                check(tier==4 && p.getX()==-4 && p.getZ()==5 && p.getY()>=0 && p.getY()<7 && v.state()==net.minecraft.world.level.block.Blocks.STRIPPED_OAK_LOG.defaultBlockState(),"only the oaken column can change");
+                var right=new net.minecraft.core.BlockPos(4,p.getY(),5).rotate(net.minecraft.world.level.block.Rotation.values()[turn]);
+                check(after.contains(new Architecture.Voxel(right,v.state())),"column symmetry");
+                edits++;
+            }
+            check(edits==(tier==4?7:0),"unexpected imported hall changes");
+        }
+    }
+
     static void run() {
+        savedDesigns();
         shaftAndOrderCompatibility();
         constructionAndSkills();
         damageAndEquipment();

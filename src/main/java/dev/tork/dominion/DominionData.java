@@ -104,15 +104,11 @@ public final class DominionData extends SavedData {
             }
             if (c.format < 9) {
                 for (var b : c.plots) {
-                    b.original08 = b.tier > 0 && !b.legacy;
-                    b.order08 = b.pending() && !b.legacyOrder;
                     if (b.kind == Kind.MINE) {
                         b.zoneStart = b.zoneEnd = null;
                         b.tunnel = 0;
                     }
                 }
-                for (var b : new Building[] {c.conflict.camp, c.conflict.fort})
-                    if (b != null && !b.legacy) b.original08 = true;
                 for (var p : c.people)
                     if (p.job == Job.MINER) {
                         p.workTarget = null;
@@ -120,7 +116,12 @@ public final class DominionData extends SavedData {
                         p.blockedUntil = 0;
                         p.returning = !p.bag.isEmpty();
                     }
-                c.format = 9;
+            }
+            if (c.format < 10) {
+                for (var b : c.plots) b.restoreEditions(c.format);
+                for (var b : new Building[] {c.conflict.camp, c.conflict.fort})
+                    if (b != null) b.restoreEditions(c.format);
+                c.format = 10;
             }
             data.cities.put(c.id, c);
         }

@@ -8,9 +8,12 @@
 
 **[Скачать 0.9.0](https://github.com/tork5/iron-dominion/releases/tag/v0.9.0)** · [Руководство игрока](docs/PLAYER-RU.txt) · [Нужна помощь](ROADMAP.md) · [Сообщить о доработке](https://github.com/tork5/iron-dominion/issues/new?template=development.yml) · [English](#english)
 
-<!-- release-state -->
-Исходники на этой странице соответствуют выпуску **0.9.0**. Для продолжения разработки откройте [ветку main](https://github.com/tork5/iron-dominion/tree/main).
-<!-- end-release-state -->
+## Где остановилась разработка
+
+В `main` находится **0.10.0-dev**. Над ратушей, домами, общественными зданиями и совместимостью старых чертежей уже проделана часть работы. Следующий шаг — [закончить оформление производственных зданий, хозяйств и укреплений](ROADMAP.md).
+
+Для обычной игры скачайте **[0.9.0](https://github.com/tork5/iron-dominion/releases/tag/v0.9.0)**. Версия разработки обновляет формат данных города до 10. Проверяйте её на отдельной копии мира. Для отката восстановите резервную копию.
+
 
 ## Как играть
 
@@ -44,7 +47,7 @@
 
 ## English
 
-Iron Dominion is a Russian-language co-op colony strategy mod for Minecraft Java 26.4 by TorK. Start with six settlers, assign workers, supply individual blocks for construction and defend your town. Modern weapons and vehicles are optional.
+Iron Dominion is a Russian-language co-op colony strategy mod for Minecraft Java 26.4 by TorK. The main branch contains unfinished 0.10.0-dev work. Use a copy of your world for testing. Start with six settlers, assign workers, supply individual blocks for construction and defend your town. Modern weapons and vehicles are optional.
 
 Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1, [Fabric API](https://modrinth.com/mod/fabric-api/version/7GNp109z) and the [0.9.0 release](https://github.com/tork5/iron-dominion/releases/tag/v0.9.0) with Java 25. Press **B** in a world to start. Assign a builder, hand them a wooden axe and supply the town hall.
 

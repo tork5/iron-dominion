@@ -212,6 +212,7 @@ final class Industry extends PlanBuilder {
         // Replace the opaque roof surface with panes of full glass between load-bearing ribs.
         shell(3, 3, 1, 0, false);
         roof(3, 3, 4);
+        if(tailored)for(int x=-2;x<=2;x++)log(x,4,0,beam,Direction.Axis.X);
         for (var e : blocks.entrySet()) {
             BlockPos p = e.getKey();
             int x = p.getX(), y = p.getY(), z = p.getZ();
