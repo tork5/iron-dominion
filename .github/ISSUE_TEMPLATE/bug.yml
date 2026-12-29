@@ -1,0 +1,39 @@
+name: "Ошибка · Bug report"
+description: "Что произошло, как повторить и какие моды установлены."
+title: "[Ошибка] "
+labels: ["bug"]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: "Версии Iron Dominion, Minecraft, Fabric Loader и Fabric API"
+      placeholder: "0.9.0, Minecraft 26.4, Loader 0.20.1, Fabric API 0.169.4+26.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: "Где возникла ошибка? · Session"
+      options:
+        - "Одиночная игра · Single-player"
+        - "Хозяин мира · LAN host"
+        - "Гость · LAN guest"
+        - "Выделенный сервер · Dedicated server"
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: "Как повторить? · Steps to reproduce"
+      description: "Для строительства укажите стиль ратуши, здание, уровень, поворот и версию исходного мира."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "Ожидаемый и фактический результат · Expected and actual result"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Другие моды и фрагмент лога · Other mods and relevant log lines"
+      description: "Сотрите адреса, имена пользователей и секретные данные. Только строки ошибки. Remove personal data before posting."

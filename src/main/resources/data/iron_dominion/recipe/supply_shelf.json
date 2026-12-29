@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "PCP",
+    "SSS"
+  ],
+  "key": {
+    "S": "#minecraft:wooden_slabs",
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "iron_dominion:supply_shelf"
+  }
+}

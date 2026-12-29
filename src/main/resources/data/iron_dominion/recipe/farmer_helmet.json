@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PIP",
+    " A "
+  ],
+  "key": {
+    "P": "minecraft:wheat_seeds",
+    "I": "minecraft:leather",
+    "A": "minecraft:leather_helmet"
+  },
+  "result": {
+    "id": "iron_dominion:farmer_helmet"
+  }
+}

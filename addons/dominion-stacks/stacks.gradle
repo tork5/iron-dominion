@@ -1,0 +1,24 @@
+// Standalone Fabric mod. Use the same mapped game and loader as the cooperative pack.
+def stackMod = '1.0.0+mc' + project.minecraft_version
+sourceSets {
+    stacks {
+        java.srcDir 'addons/dominion-stacks/src/main/java'
+        resources.srcDir 'addons/dominion-stacks/src/main/resources'
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+tasks.named('processStacksResources') {
+    inputs.property('stackMod', stackMod)
+    filesMatching('fabric.mod.json') { expand(version: stackMod) }
+}
+tasks.named('compileStacksJava') {
+    options.compilerArgs.add('-proc:none')
+}
+tasks.register('stacksJar', Jar) {
+    group = 'build'
+    description = 'Builds the standalone Dominion Stacks add-on for the co-op profile.'
+    from sourceSets.stacks.output
+    archiveBaseName = 'dominion-stacks'
+    archiveVersion = stackMod
+}
+tasks.named('assemble') { dependsOn tasks.named('stacksJar') }

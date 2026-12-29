@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "iron_dominion:heavy_leather_chestplate",
+    "iron_dominion:heavy_copper_chestplate",
+    "iron_dominion:heavy_iron_chestplate",
+    "iron_dominion:heavy_golden_chestplate",
+    "iron_dominion:heavy_diamond_chestplate",
+    "iron_dominion:heavy_netherite_chestplate",
+    "iron_dominion:light_leather_chestplate",
+    "iron_dominion:light_copper_chestplate",
+    "iron_dominion:light_iron_chestplate",
+    "iron_dominion:light_golden_chestplate",
+    "iron_dominion:light_diamond_chestplate",
+    "iron_dominion:light_netherite_chestplate",
+    "iron_dominion:archer_leather_chestplate",
+    "iron_dominion:archer_copper_chestplate",
+    "iron_dominion:archer_iron_chestplate",
+    "iron_dominion:archer_golden_chestplate",
+    "iron_dominion:archer_diamond_chestplate",
+    "iron_dominion:archer_netherite_chestplate",
+    "iron_dominion:miner_chestplate",
+    "iron_dominion:logger_chestplate",
+    "iron_dominion:builder_chestplate",
+    "iron_dominion:fisher_chestplate",
+    "iron_dominion:shepherd_chestplate",
+    "iron_dominion:cowherd_chestplate",
+    "iron_dominion:swineherd_chestplate",
+    "iron_dominion:poultry_chestplate",
+    "iron_dominion:rabbit_keeper_chestplate",
+    "iron_dominion:farmer_chestplate"
+  ]
+}

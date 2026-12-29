@@ -1,0 +1,77 @@
+{
+  "engine": {
+    "subtitle": "subtitles.iron_dominion.engine",
+    "sounds": [
+      "iron_dominion:engine"
+    ]
+  },
+  "rotor": {
+    "subtitle": "subtitles.iron_dominion.rotor",
+    "sounds": [
+      "iron_dominion:rotor"
+    ]
+  },
+  "iskra": {
+    "subtitle": "subtitles.iron_dominion.iskra",
+    "sounds": [
+      "iron_dominion:iskra"
+    ]
+  },
+  "impact": {
+    "subtitle": "subtitles.iron_dominion.impact",
+    "sounds": [
+      "iron_dominion:impact"
+    ]
+  },
+  "hello": {
+    "subtitle": "subtitles.iron_dominion.hello",
+    "sounds": [
+      {
+        "name": "iron_dominion:hello0",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "iron_dominion:hello1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "iron_dominion:hello2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "thanks": {
+    "subtitle": "subtitles.iron_dominion.thanks",
+    "sounds": [
+      {
+        "name": "iron_dominion:thanks0",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "iron_dominion:thanks1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "iron_dominion:thanks2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "fear": {
+    "subtitle": "subtitles.iron_dominion.fear",
+    "sounds": [
+      {
+        "name": "iron_dominion:fear0",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "iron_dominion:fear1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "iron_dominion:fear2",
+        "attenuation_distance": 8
+      }
+    ]
+  }
+}

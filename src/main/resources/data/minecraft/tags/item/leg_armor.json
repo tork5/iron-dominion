@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "iron_dominion:heavy_leather_leggings",
+    "iron_dominion:heavy_copper_leggings",
+    "iron_dominion:heavy_iron_leggings",
+    "iron_dominion:heavy_golden_leggings",
+    "iron_dominion:heavy_diamond_leggings",
+    "iron_dominion:heavy_netherite_leggings",
+    "iron_dominion:light_leather_leggings",
+    "iron_dominion:light_copper_leggings",
+    "iron_dominion:light_iron_leggings",
+    "iron_dominion:light_golden_leggings",
+    "iron_dominion:light_diamond_leggings",
+    "iron_dominion:light_netherite_leggings",
+    "iron_dominion:archer_leather_leggings",
+    "iron_dominion:archer_copper_leggings",
+    "iron_dominion:archer_iron_leggings",
+    "iron_dominion:archer_golden_leggings",
+    "iron_dominion:archer_diamond_leggings",
+    "iron_dominion:archer_netherite_leggings",
+    "iron_dominion:miner_leggings",
+    "iron_dominion:logger_leggings",
+    "iron_dominion:builder_leggings",
+    "iron_dominion:fisher_leggings",
+    "iron_dominion:shepherd_leggings",
+    "iron_dominion:cowherd_leggings",
+    "iron_dominion:swineherd_leggings",
+    "iron_dominion:poultry_leggings",
+    "iron_dominion:rabbit_keeper_leggings",
+    "iron_dominion:farmer_leggings"
+  ]
+}

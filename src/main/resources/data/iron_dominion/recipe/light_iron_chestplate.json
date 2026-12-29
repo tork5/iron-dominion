@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "IAP"
+  ],
+  "key": {
+    "P": "minecraft:rabbit_hide",
+    "I": "minecraft:leather",
+    "A": "minecraft:iron_chestplate"
+  },
+  "result": {
+    "id": "iron_dominion:light_iron_chestplate"
+  }
+}

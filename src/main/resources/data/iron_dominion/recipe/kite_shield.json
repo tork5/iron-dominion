@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IPI",
+    "PSP",
+    " P "
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:shield"
+  },
+  "result": {
+    "id": "iron_dominion:kite_shield"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "iron_dominion:wooden_sabre",
+    "iron_dominion:wooden_broadsword",
+    "iron_dominion:stone_sabre",
+    "iron_dominion:stone_broadsword",
+    "iron_dominion:copper_sabre",
+    "iron_dominion:copper_broadsword",
+    "iron_dominion:iron_sabre",
+    "iron_dominion:iron_broadsword",
+    "iron_dominion:diamond_sabre",
+    "iron_dominion:diamond_broadsword"
+  ]
+}

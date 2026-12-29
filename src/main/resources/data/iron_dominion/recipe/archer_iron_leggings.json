@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " I ",
+    "PAP"
+  ],
+  "key": {
+    "P": "minecraft:feather",
+    "I": "minecraft:leather",
+    "A": "minecraft:iron_leggings"
+  },
+  "result": {
+    "id": "iron_dominion:archer_iron_leggings"
+  }
+}

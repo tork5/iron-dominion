@@ -1,0 +1,1 @@
+{"variants":{"facing=south":{"model":"iron_dominion:block/provision_crate","y":0},"facing=west":{"model":"iron_dominion:block/provision_crate","y":90},"facing=north":{"model":"iron_dominion:block/provision_crate","y":180},"facing=east":{"model":"iron_dominion:block/provision_crate","y":270}}}

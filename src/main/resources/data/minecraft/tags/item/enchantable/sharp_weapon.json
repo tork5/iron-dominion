@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "iron_dominion:wooden_battleaxe",
+    "iron_dominion:stone_battleaxe",
+    "iron_dominion:copper_battleaxe",
+    "iron_dominion:iron_battleaxe",
+    "iron_dominion:diamond_battleaxe"
+  ]
+}

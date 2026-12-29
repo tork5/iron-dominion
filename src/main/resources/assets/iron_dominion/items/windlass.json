@@ -1,0 +1,99 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_true": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:crossbow/pull",
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "iron_dominion:item/windlass_0"
+      },
+      "entries": [
+        {
+          "threshold": 0.111,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_1"
+          }
+        },
+        {
+          "threshold": 0.222,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_2"
+          }
+        },
+        {
+          "threshold": 0.333,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_3"
+          }
+        },
+        {
+          "threshold": 0.444,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_4"
+          }
+        },
+        {
+          "threshold": 0.556,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_5"
+          }
+        },
+        {
+          "threshold": 0.667,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_6"
+          }
+        },
+        {
+          "threshold": 0.778,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_7"
+          }
+        },
+        {
+          "threshold": 0.889,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_8"
+          }
+        },
+        {
+          "threshold": 1.0,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_9"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:select",
+      "property": "minecraft:charge_type",
+      "cases": [
+        {
+          "when": [
+            "arrow",
+            "rocket"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/windlass_9"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "iron_dominion:item/windlass"
+      }
+    }
+  }
+}

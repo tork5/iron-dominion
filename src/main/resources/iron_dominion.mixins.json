@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.tork.dominion.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "WorldModeMixin",
+    "PlayerBladeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PIP",
+    " A "
+  ],
+  "key": {
+    "P": "minecraft:rabbit_hide",
+    "I": "minecraft:leather",
+    "A": "minecraft:leather_boots"
+  },
+  "result": {
+    "id": "iron_dominion:rabbit_keeper_boots"
+  }
+}

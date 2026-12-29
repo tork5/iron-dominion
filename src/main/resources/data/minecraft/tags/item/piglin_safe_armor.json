@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "iron_dominion:heavy_golden_helmet",
+    "iron_dominion:heavy_golden_chestplate",
+    "iron_dominion:heavy_golden_leggings",
+    "iron_dominion:heavy_golden_boots",
+    "iron_dominion:light_golden_helmet",
+    "iron_dominion:light_golden_chestplate",
+    "iron_dominion:light_golden_leggings",
+    "iron_dominion:light_golden_boots",
+    "iron_dominion:archer_golden_helmet",
+    "iron_dominion:archer_golden_chestplate",
+    "iron_dominion:archer_golden_leggings",
+    "iron_dominion:archer_golden_boots"
+  ]
+}

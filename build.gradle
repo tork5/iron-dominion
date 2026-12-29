@@ -1,0 +1,103 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
+}
+version = project.mod_version + '+mc' + project.minecraft_version
+group = 'dev.tork'
+base { archivesName = 'iron-dominion-fabric' }
+
+repositories {
+    maven { url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } }
+}
+dependencies {
+    // JEI only supplies compile-time types. The mod also runs without JEI.
+    if (project.hasProperty('jei_path')) {
+        def jei = file(project.property('jei_path'))
+        if (!jei.isFile()) throw new GradleException("JEI jar missing: $jei")
+        compileOnly files(jei)
+    } else {
+        compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    }
+
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+processResources {
+    inputs.property('version', project.version)
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+tasks.withType(Jar).configureEach {
+    from(["LICENSE", "NOTICE"]) { into "META-INF" }
+    manifest {
+        attributes("Implementation-Vendor": "TorK",
+                   "Implementation-URL": "https://github.com/tork5/iron-dominion")
+    }
+}
+
+tasks.named('test') { failOnNoDiscoveredTests = false }
+tasks.register('verifyColony', JavaExec) {
+    group = 'verification'
+    description = 'Checks the deterministic colony economy and campaign without booting Minecraft.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.tork.dominion.SimulationChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    jvmArgs '-Xmx384m'
+}
+tasks.named('check') { dependsOn 'verifyColony' }
+
+tasks.register('verifyStructures', JavaExec) {
+    group = 'verification'
+    description = 'Checks block states, support, gates, rotations, upgrades and colony colors.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.tork.dominion.StructureChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    jvmArgs '-Xmx680m'
+    workingDir layout.buildDirectory.dir('structure-check').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
+tasks.named('check') { dependsOn 'verifyStructures' }
+
+
+tasks.register('verifyRegions', JavaExec) {
+    group = 'verification'
+    description = 'Checks all biome, layout, gate, rotation and tier combinations.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.tork.dominion.RegionalChecks'
+    args 'all'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    jvmArgs '-Xmx920m', '-XX:ActiveProcessorCount=5'
+    workingDir layout.buildDirectory.dir('region-check').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
+tasks.named('check') { dependsOn 'verifyRegions' }
+
+
+tasks.register('verifyPoses', JavaExec) {
+    group = 'verification'
+    description = 'Checks the live biped transforms, weapon grips, silhouettes and belt in 0.2-tick steps.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.tork.dominion.client.PoseChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    jvmArgs '-Xmx680m', '-XX:ActiveProcessorCount=5'
+    workingDir layout.buildDirectory.dir('pose-check').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
+tasks.named('check') { dependsOn 'verifyPoses' }
+
+apply from: 'addons/dominion-stacks/stacks.gradle'

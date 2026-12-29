@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "iron_dominion:heavy_leather_boots",
+    "iron_dominion:heavy_copper_boots",
+    "iron_dominion:heavy_iron_boots",
+    "iron_dominion:heavy_golden_boots",
+    "iron_dominion:heavy_diamond_boots",
+    "iron_dominion:heavy_netherite_boots",
+    "iron_dominion:light_leather_boots",
+    "iron_dominion:light_copper_boots",
+    "iron_dominion:light_iron_boots",
+    "iron_dominion:light_golden_boots",
+    "iron_dominion:light_diamond_boots",
+    "iron_dominion:light_netherite_boots",
+    "iron_dominion:archer_leather_boots",
+    "iron_dominion:archer_copper_boots",
+    "iron_dominion:archer_iron_boots",
+    "iron_dominion:archer_golden_boots",
+    "iron_dominion:archer_diamond_boots",
+    "iron_dominion:archer_netherite_boots",
+    "iron_dominion:miner_boots",
+    "iron_dominion:logger_boots",
+    "iron_dominion:builder_boots",
+    "iron_dominion:fisher_boots",
+    "iron_dominion:shepherd_boots",
+    "iron_dominion:cowherd_boots",
+    "iron_dominion:swineherd_boots",
+    "iron_dominion:poultry_boots",
+    "iron_dominion:rabbit_keeper_boots",
+    "iron_dominion:farmer_boots"
+  ]
+}

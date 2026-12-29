@@ -1,0 +1,83 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_true": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:use_duration",
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "iron_dominion:item/recurve_0"
+      },
+      "entries": [
+        {
+          "threshold": 1.889,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_1"
+          }
+        },
+        {
+          "threshold": 3.778,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_2"
+          }
+        },
+        {
+          "threshold": 5.667,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_3"
+          }
+        },
+        {
+          "threshold": 7.556,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_4"
+          }
+        },
+        {
+          "threshold": 9.444,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_5"
+          }
+        },
+        {
+          "threshold": 11.333,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_6"
+          }
+        },
+        {
+          "threshold": 13.222,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_7"
+          }
+        },
+        {
+          "threshold": 15.111,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_8"
+          }
+        },
+        {
+          "threshold": 17.0,
+          "model": {
+            "type": "minecraft:model",
+            "model": "iron_dominion:item/recurve_9"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "iron_dominion:item/recurve"
+    }
+  }
+}

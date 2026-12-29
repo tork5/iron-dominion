@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "PLP",
+    " P "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "P": "#minecraft:planks",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "iron_dominion:buckler"
+  }
+}

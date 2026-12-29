@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "iron_dominion:wooden_pike",
+    "iron_dominion:stone_pike",
+    "iron_dominion:copper_pike",
+    "iron_dominion:iron_pike",
+    "iron_dominion:diamond_pike"
+  ]
+}

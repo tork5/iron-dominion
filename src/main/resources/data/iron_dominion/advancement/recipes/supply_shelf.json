@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:chest"
+          }
+        ]
+      }
+    },
+    "crafted": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "iron_dominion:supply_shelf"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "chest",
+      "crafted"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "iron_dominion:supply_shelf"
+    ]
+  }
+}

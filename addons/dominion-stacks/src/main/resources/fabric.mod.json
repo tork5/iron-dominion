@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "dominion_stacks",
+  "version": "${version}",
+  "name": "Dominion Stacks · 1 000",
+  "description": "Обычные складываемые предметы занимают до 1 000 штук в ячейке. Уникальные вещи сохраняют исходное ограничение.",
+  "authors": [
+    "TorK"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.tork.stacks.DominionStacks"
+    ]
+  },
+  "mixins": [
+    "dominion_stacks.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "26.4",
+    "fabricloader": ">=0.20.1",
+    "java": ">=25",
+    "fabric-item-api-v1": "*"
+  },
+  "license": "Apache-2.0",
+  "contact": {
+    "homepage": "https://github.com/tork5/iron-dominion",
+    "sources": "https://github.com/tork5/iron-dominion",
+    "issues": "https://github.com/tork5/iron-dominion/issues"
+  }
+}

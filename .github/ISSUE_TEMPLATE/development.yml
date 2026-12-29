@@ -1,0 +1,35 @@
+name: "Беру задачу или развиваю форк · Share a fork"
+description: "Расскажите TorK, что меняете в Iron Dominion. Russian and English welcome."
+title: "[Доработка] "
+labels: ["development"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Можно вести разработку отдельно. Эта запись поможет найти авторов похожих изменений.
+        This is optional. Please link your public fork or describe what you plan to do.
+  - type: textarea
+    id: change
+    attributes:
+      label: "Что вы меняете? · What are you working on?"
+      placeholder: "Например, добавляю навес к хижине рыбака для северного стиля."
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: "Ссылка на форк, ветку или выпуск · Public link"
+      placeholder: "https://github.com/…"
+  - type: dropdown
+    id: plan
+    attributes:
+      label: "Планы · Plans"
+      options:
+        - "Хочу передать изменения сюда · Pull request"
+        - "Развиваю отдельную версию · Independent fork"
+        - "Пока изучаю · Exploring"
+  - type: input
+    id: base
+    attributes:
+      label: "Исходная версия или коммит · Upstream version or commit"
+      placeholder: "v0.9.0 / main / commit"

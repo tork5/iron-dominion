@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "iron_dominion",
+  "version": "${version}",
+  "name": "Iron Dominion • Железная держава",
+  "description": "Возглавьте колонию, управляйте поселением с друзьями и опередите соседнюю державу.",
+  "icon": "assets/iron_dominion/icon.png",
+  "authors": [
+    "TorK"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.tork.dominion.Dominion"
+    ],
+    "client": [
+      "dev.tork.dominion.client.DominionClient"
+    ],
+    "jei_mod_plugin": [
+      "dev.tork.dominion.client.DominionJei"
+    ]
+  },
+  "mixins": [
+    "iron_dominion.mixins.json",
+    "iron_dominion.common.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "java": ">=25",
+    "fabric-api": ">=0.169.4+26.4"
+  },
+  "suggests": {
+    "jei": ">=32.5.0.16"
+  },
+  "license": "Apache-2.0",
+  "contact": {
+    "homepage": "https://github.com/tork5/iron-dominion",
+    "sources": "https://github.com/tork5/iron-dominion",
+    "issues": "https://github.com/tork5/iron-dominion/issues"
+  }
+}

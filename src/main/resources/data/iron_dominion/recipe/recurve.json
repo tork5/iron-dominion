@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "LBS",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "L": "minecraft:leather",
+    "B": "minecraft:bow"
+  },
+  "result": {
+    "id": "iron_dominion:recurve"
+  }
+}
